@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZYNKO PANEL KEY SYSTEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Montserrat:wght@400;600;700;800&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-abyss: #070311;
+      --purple-core: #8b5cf6;
+      --purple-dark: #5b21b6;
+      --purple-bright: #c084fc;
+      --white-accent: #ffffff;
+      --pale-lavender: #f5f3ff;
+      --muted-purple: #c4b5fd;
+      --glass-border: rgba(233, 213, 255, 0.4);
+      --glass-shadow: 0 20px 50px -10px rgba(3, 1, 10, 0.92);
+      --glass-blur: blur(16px) saturate(165%);
+      --purple-glow: 0 0 36px rgba(139, 92, 246, 0.38), 0 0 14px rgba(255, 255, 255, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-abyss);
+      color: var(--pale-lavender);
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      position: relative;
+    }
+
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      object-position: center 20%;
+      z-index: 0;
+      opacity: 1;
+      filter: contrast(1.06) saturate(1.12);
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .bg-video.hidden-video { opacity: 0; }
+
+    .video-overlay-tint {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at 50% 42%,
+        rgba(139, 92, 246, 0.08) 0%,
+        rgba(17, 7, 36, 0.44) 68%,
+        rgba(5, 2, 12, 0.8) 100%
+      );
+    }
+
+    #rainCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .top-controls-bar {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(20, 9, 44, 0.74);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .ctrl-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(233, 213, 255, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--pale-lavender);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      outline: none;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--white-accent);
+      color: #ffffff;
+      transform: scale(1.06);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.28);
+    }
+
+    .ctrl-btn.active {
+      background: linear-gradient(135deg, #ffffff 0%, #c084fc 55%, #7e22ce 100%);
+      border-color: #ffffff;
+      color: #140529;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.58);
+    }
+
+    .ctrl-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .portal-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-block {
+      text-align: center;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+
+    .top-subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 3.5px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(192, 132, 252, 0.85);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-family: 'Cinzel', serif;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 2px 12px rgba(0, 0, 0, 0.95),
+        0 0 30px rgba(168, 85, 247, 0.8);
+      line-height: 1.15;
+    }
+
+    .hero-motto {
+      margin-top: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted-purple);
+    }
+
+    .badges-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .ninja-tag {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(23, 10, 50, 0.74);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .ninja-tag svg {
+      width: 15px;
+      height: 15px;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    .ninja-tag .kanji {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 0 10px var(--purple-bright);
+    }
+
+    .ninja-tag .tag-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted-purple);
+    }
+
+    .ornament-divider {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 18px;
+      position: relative;
+    }
+
+    .ornament-divider::before,
+    .ornament-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+    }
+
+    .ornament-divider::before { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6)); }
+    .ornament-divider::after { background: linear-gradient(90deg, rgba(255, 255, 255, 0.6), transparent); }
+
+    .ornament-pill {
+      padding: 3px 12px;
+      margin: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(24, 10, 52, 0.88);
+      color: #ffffff;
+      font-size: 11px;
+      line-height: 1;
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.45);
+    }
+
+    .login-frame {
+      position: relative;
+      width: 100%;
+      padding: 28px 24px 22px;
+      border-radius: 22px;
+      background: linear-gradient(
+        175deg,
+        rgba(255, 255, 255, 0.15) 0%,
+        rgba(28, 12, 62, 0.74) 36%,
+        rgba(10, 4, 24, 0.92) 100%
+      );
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--glass-shadow), var(--purple-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .login-frame::before,
+    .login-frame::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .login-frame::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-top-left-radius: 22px;
+    }
+
+    .login-frame::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--purple-bright);
+      border-right: 2px solid var(--purple-bright);
+      border-bottom-right-radius: 22px;
+    }
+
+    .form-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .form-header svg {
+      width: 16px;
+      height: 16px;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .form-header span {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 50px;
+      border-radius: 12px;
+      background: rgba(11, 5, 25, 0.82);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+      padding: 0 14px;
+      gap: 10px;
+      transition: all 0.25s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: #ffffff;
+      background: rgba(16, 7, 36, 0.95);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.6),
+        0 0 18px rgba(168, 85, 247, 0.5),
+        0 0 8px rgba(255, 255, 255, 0.25);
+    }
+
+    .input-icon {
+      width: 17px;
+      height: 17px;
+      stroke: var(--muted-purple);
+      fill: none;
+      stroke-width: 1.9;
+      flex-shrink: 0;
+      transition: stroke 0.25s ease;
+    }
+
+    .input-box:focus-within .input-icon { stroke: #ffffff; }
+
+    #key-input {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    #key-input::placeholder {
+      color: rgba(245, 243, 255, 0.42);
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      font-weight: 600;
+    }
+
+    .toggle-vis-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted-purple);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: color 0.2s ease;
+      outline: none;
+    }
+
+    .toggle-vis-btn:hover { color: #ffffff; }
+
+    .toggle-vis-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+    }
+
+    .btn-verify-key {
+      margin-top: 16px;
+      width: 100%;
+      height: 50px;
+      border-radius: 12px;
+      border: 1px solid #ffffff;
+      background: linear-gradient(135deg, #ffffff 0%, #f3e8ff 24%, #9333ea 74%, #5b21b6 100%);
+      color: #140529;
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.52), 0 0 16px rgba(255, 255, 255, 0.25);
+      transition: all 0.22s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-verify-key:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 12px 34px rgba(168, 85, 247, 0.68), 0 0 22px rgba(255, 255, 255, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .btn-verify-key:active:not(:disabled) {
+      transform: scale(0.97);
+      box-shadow: 0 0 26px rgba(255, 255, 255, 0.65);
+    }
+
+    .btn-verify-key:disabled { opacity: 0.78; cursor: not-allowed; }
+
+    .status-pill {
+      margin-top: 16px;
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(14, 6, 32, 0.82);
+      border: 1px solid rgba(216, 180, 254, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--muted-purple);
+      transition: all 0.25s ease;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px var(--purple-bright);
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    .status-pill.error {
+      background: rgba(65, 12, 24, 0.84);
+      border-color: rgba(251, 113, 133, 0.6);
+      color: #fda4af;
+    }
+
+    .status-pill.error .status-dot {
+      background: #fb7185;
+      box-shadow: 0 0 10px #fb7185;
+    }
+
+    .status-pill.success {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: #ffffff;
+      color: #ffffff;
+    }
+
+    .status-pill.success .status-dot {
+      background: #ffffff;
+      box-shadow: 0 0 12px #ffffff;
+    }
+
+    .card-footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      color: rgba(221, 214, 254, 0.76);
+    }
+
+    .card-footer span {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.55; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .shake-anim { animation: shake 0.4s ease-in-out; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title { font-size: 22px; letter-spacing: 3px; }
+      .login-frame { padding: 24px 18px 20px; }
+      .top-controls-bar { top: 12px; right: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <video id="bgVideoA" class="bg-video" autoplay loop muted playsinline preload="auto">
+    <source src="A.mp4" type="video/mp4" />
+  </video>
+  <video id="bgVideoB" class="bg-video hidden-video" autoplay loop muted playsinline preload="auto">
+    <source src="B.mp4" type="video/mp4" />
+  </video>
+  <video id="bgVideoC" class="bg-video hidden-video" autoplay loop muted playsinline preload="auto">
+    <source src="C.mp4" type="video/mp4" />
+  </video>
+
+  <div class="video-overlay-tint"></div>
+  <canvas id="rainCanvas"></canvas>
+  <audio id="bgAudio" src="SONG.mp3" loop preload="auto"></audio>
+
+  <div class="top-controls-bar" aria-label="Media Controls">
+    <button id="btnAudioToggle" class="ctrl-btn active" type="button" title="Toggle Music" aria-label="Toggle Music">
+      <svg id="audioIcon" viewBox="0 0 24 24">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <button id="btnVideoSwitch" class="ctrl-btn" type="button" title="Switch Background Video" aria-label="Switch Background Video">
+      <svg viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+        <polygon points="10 9 15 12 10 15 10 9"></polygon>
+      </svg>
+    </button>
+  </div>
+
+  <main class="portal-shell">
+    <header class="hero-block">
+      <div class="top-subtitle">✦ ZYNKO VIP COMMAND ✦</div>
+      <h1 class="hero-title">ZYNKO PANEL</h1>
+      <p class="hero-motto">ROYAL VIOLET &bull; CRISP PRECISION &bull; VIP ACCESS</p>
+
+      <div class="badges-row">
+        <div class="ninja-tag">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2l3 7h7l-5.5 4 2 7-6.5-4.5L5.5 20l2-7L2 9h7z"></path>
+          </svg>
+          <span class="kanji">紫光</span>
+          <span class="tag-label">VIP CORE</span>
+        </div>
+
+        <div class="ninja-tag">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span class="kanji">白盾</span>
+          <span class="tag-label">SHIELD</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="ornament-divider">
+      <div class="ornament-pill">◆</div>
+    </div>
+
+    <section id="login-card" class="login-frame">
+      <div class="form-header">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>OPERATOR KEY AUTH</span>
+      </div>
+
+      <form id="key-form" onsubmit="verifyKey(event)">
+        <div class="input-box">
+          <svg class="input-icon" viewBox="0 0 24 24">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+          </svg>
+
+          <input
+            id="key-input"
+            type="password"
+            placeholder="ENTER ZYNKO ACCESS KEY..."
+            autocomplete="off"
+            required
+          />
+
+          <button type="button" class="toggle-vis-btn" onclick="togglePassword()" title="Toggle Key Visibility" aria-label="Toggle Key Visibility">
+            <svg id="eye-icon" viewBox="0 0 24 24">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <button id="submit-btn" type="submit" class="btn-verify-key">
+          <span id="btn-text">VERIFY KEY ➔</span>
+        </button>
+      </form>
+
+      <div id="loginStatusPill" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">SYSTEM STATUS: READY FOR AUTH</span>
+      </div>
+
+      <div class="card-footer">
+        ZYNKO PANEL GATEWAY &bull; <span>PURPLE &amp; WHITE EDITION</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function initMediaAndFX() {
+      const playlist = ["A.mp4", "B.mp4", "C.mp4"];
+      let currentVideoIdx = 0;
+      let isVideoEnabled = true;
+
+      const bgVideo = document.getElementById("bgVideo");
+      const btnVideoToggle = document.getElementById("btnVideoToggle");
+
+      function loadAndPlayVideo(idx) {
+        currentVideoIdx = idx % playlist.length;
+        bgVideo.src = playlist[currentVideoIdx];
+        bgVideo.muted = true;
+        bgVideo.volume = 0;
+        if (isVideoEnabled) {
+          bgVideo.play().catch(() => {});
+        }
+      }
+
+      bgVideo.addEventListener("ended", () => {
+        loadAndPlayVideo(currentVideoIdx + 1);
+      });
+
+      bgVideo.addEventListener("error", () => {
+        // Skip to next clip if a file fails to load
+        if (playlist.length > 1) {
+          loadAndPlayVideo(currentVideoIdx + 1);
+        }
+      });
+
+      btnVideoToggle.addEventListener("click", () => {
+        isVideoEnabled = !isVideoEnabled;
+        btnVideoToggle.classList.toggle("active", isVideoEnabled);
+        if (isVideoEnabled) {
+          bgVideo.classList.remove("hidden-video");
+          bgVideo.muted = true;
+          bgVideo.play().catch(() => {});
+        } else {
+          bgVideo.classList.add("hidden-video");
+          bgVideo.pause();
+        }
+      });
+
+      loadAndPlayVideo(0);
+
+      // Background Music (SONG.mp3)
+      const bgAudio = document.getElementById("bgAudio");
+      const btnAudioToggle = document.getElementById("btnAudioToggle");
+      const audioIcon = document.getElementById("audioIcon");
+      let isAudioEnabled = true;
+
+      function setAudioIcon(enabled) {
+        if (enabled) {
+          audioIcon.innerHTML = `
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          `;
+        } else {
+          audioIcon.innerHTML = `
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          `;
+        }
+      }
+
+      function tryStartAudio() {
+        if (!isAudioEnabled) return;
+        bgAudio.volume = 0.65;
+        bgAudio.play().catch(() => {});
+      }
+
+      btnAudioToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        isAudioEnabled = !isAudioEnabled;
+        btnAudioToggle.classList.toggle("active", isAudioEnabled);
+        setAudioIcon(isAudioEnabled);
+        if (isAudioEnabled) {
+          tryStartAudio();
+        } else {
+          bgAudio.pause();
+        }
+      });
+
+      // Attempt immediate playback and unlock on first user interaction if browser blocks autoplay
+      tryStartAudio();
+      const unlockAudio = () => {
+        if (isAudioEnabled && bgAudio.paused) {
+          tryStartAudio();
+        }
+        window.removeEventListener("pointerdown", unlockAudio);
+        window.removeEventListener("keydown", unlockAudio);
+      };
+      window.addEventListener("pointerdown", unlockAudio);
+      window.addEventListener("keydown", unlockAudio);
+
+      // White Rain / Star Streaks Canvas
+      const canvas = document.getElementById("rainCanvas");
+      const ctx = canvas.getContext("2d");
+      let drops = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function initDrops() {
+        const count = Math.min(95, Math.floor(window.innerWidth / 14));
+        drops = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          len: 10 + Math.random() * 22,
+          speed: 3 + Math.random() * 5.5,
+          opacity: 0.25 + Math.random() * 0.55
+        }));
+      }
+
+      function drawRain() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const d of drops) {
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - 1.5, d.y + d.len);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${d.opacity})`;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
+          d.y += d.speed;
+          d.x -= 0.4;
+          if (d.y > canvas.height + 25) {
+            d.y = -25;
+            d.x = Math.random() * (canvas.width + 40);
+          }
+        }
+        requestAnimationFrame(drawRain);
+      }
+
+      resizeCanvas();
+      initDrops();
+      drawRain();
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        initDrops();
+      });
+    })();
+  </script>
+
+  <!-- Dynamic Functional Key Engine (Preserved Owner & Reseller Auth) -->
+  <script>
+    const KEY_SYSTEM_CONFIG = {
+      workerUrl: "https://zerox-auth.hrrusher808.workers.dev",
+      fallbackKeys: {
+        "ZEROX-VIP-999":    { tier: "VIP Lifetime", expires: "Never", status: "active" },
+        "ZEROX-PRO-2026":   { tier: "Lifetime Access", expires: "2030-12-31", status: "active" },
+        "ZEROX-7DAY-PASS":  { tier: "7-Day Pass", expires: "2026-12-31", status: "active" }
+      },
+      enableAutoLogin: true,
+      storageKey: "ZEROX_OP_KEY_SESSION"
+    };
+
+    let activeAdminKey = null;
+    let activeRole = "owner";
+
+    function getDeviceID() {
+      let dev = localStorage.getItem("ZEROX_DEVICE_ID");
+      if (!dev) {
+        dev = "ZEROX-DEV-" + Math.random().toString(36).substring(2, 6).toUpperCase() + "-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+        localStorage.setItem("ZEROX_DEVICE_ID", dev);
+      }
+      return dev;
+    }
+
+    function setStatus(state, text) {
+      const pill = document.getElementById("loginStatusPill");
+      const statusText = document.getElementById("statusText");
+      pill.classList.remove("error", "success");
+      if (state === "error") pill.classList.add("error");
+      if (state === "success") pill.classList.add("success");
+      statusText.innerText = text;
+    }
+
+    function togglePassword() {
+      const input = document.getElementById("key-input");
+      const eyeIcon = document.getElementById("eye-icon");
+      if (input.type === "password") {
+        input.type = "text";
+        eyeIcon.innerHTML = `
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        `;
+      } else {
+        input.type = "password";
+        eyeIcon.innerHTML = `
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        `;
+      }
+    }
+
+    async function validateKeyAgainstSources(inputKey) {
+      inputKey = inputKey.trim();
+
+      if (KEY_SYSTEM_CONFIG.workerUrl && !KEY_SYSTEM_CONFIG.workerUrl.includes("YOUR_SUBDOMAIN")) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 6000);
+          const res = await fetch(`${KEY_SYSTEM_CONFIG.workerUrl}/verify`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key: inputKey, deviceId: getDeviceID() }),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          if (res.ok) {
+            const data = await res.json();
+            if (data.valid) {
+              const isOwner = !!data.isOwner;
+              const isReseller = !!data.isReseller || data.role === "reseller";
+
+              if (!isOwner && !isReseller) {
+                return {
+                  valid: false,
+                  message: "Access Denied. Administrative privileges required."
+                };
+              }
+
+              return {
+                valid: true,
+                isOwner: isOwner,
+                isReseller: isReseller,
+                role: isOwner ? "owner" : "reseller",
+                tier: data.tier || (isOwner ? "Owner Master" : "Reseller"),
+                expires: data.expires || "Never"
+              };
+            } else {
+              return { valid: false, message: data.message || "Invalid or expired key!" };
+            }
+          }
+        } catch (err) {
+          console.warn("[ZEROX KEY] Cloudflare Worker timeout/offline, checking local fallback pool.");
+        }
+      }
+
+      if (KEY_SYSTEM_CONFIG.fallbackKeys[inputKey]) {
+        const info = KEY_SYSTEM_CONFIG.fallbackKeys[inputKey];
+        if (info.tier !== "Reseller" && info.tier !== "Owner Master") {
+          return {
+            valid: false,
+            message: "Access Denied. Administrative privileges required."
+          };
+        }
+        return {
+          valid: true,
+          isOwner: info.tier === "Owner Master",
+          isReseller: info.tier === "Reseller",
+          role: info.tier === "Owner Master" ? "owner" : "reseller",
+          tier: info.tier,
+          expires: info.expires
+        };
+      }
+
+      return { valid: false, message: "Invalid Key! Access Denied." };
+    }
+
+    async function verifyKey(event) {
+      if (event) event.preventDefault();
+
+      const keyInput = document.getElementById("key-input").value.trim();
+      const submitBtn = document.getElementById("submit-btn");
+      const btnText = document.getElementById("btn-text");
+
+      if (!keyInput) return;
+
+      submitBtn.disabled = true;
+      btnText.innerText = "AUTHENTICATING...";
+      setStatus("ready", "SYSTEM STATUS: VERIFYING KEY...");
+
+      const validation = await validateKeyAgainstSources(keyInput);
+
+      if (validation.valid) {
+        activeAdminKey = keyInput;
+        activeRole = validation.role || (validation.isOwner ? "owner" : "reseller");
+
+        const sessionData = {
+          key: keyInput,
+          isOwner: validation.isOwner,
+          isReseller: validation.isReseller,
+          role: activeRole,
+          tier: validation.tier,
+          expires: validation.expires,
+          deviceId: getDeviceID(),
+          loginTime: new Date().toLocaleString()
+        };
+
+        if (KEY_SYSTEM_CONFIG.enableAutoLogin) {
+          localStorage.setItem(KEY_SYSTEM_CONFIG.storageKey, JSON.stringify(sessionData));
+        }
+
+        btnText.innerText = "ACCESS GRANTED ➔";
+        setStatus("success", "ACCESS GRANTED! OPENING DASHBOARD...");
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 350);
+      } else {
+        setStatus("error", validation.message || "INVALID KEY! ACCESS DENIED.");
+
+        const card = document.getElementById("login-card");
+        card.classList.remove("shake-anim");
+        void card.offsetWidth;
+        card.classList.add("shake-anim");
+
+        submitBtn.disabled = false;
+        btnText.innerText = "VERIFY KEY ➔";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("terminated") === "1") {
+        localStorage.removeItem(KEY_SYSTEM_CONFIG.storageKey);
+        localStorage.removeItem("zerox_admin_session");
+        setStatus("error", "SESSION TERMINATED: KEY EXPIRED OR REVOKED");
+        window.history.replaceState({}, document.title, window.location.pathname);
+        return;
+      }
+
+      if (KEY_SYSTEM_CONFIG.enableAutoLogin) {
+        const saved = localStorage.getItem(KEY_SYSTEM_CONFIG.storageKey);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.key && (parsed.isOwner || parsed.isReseller)) {
+              setStatus("ready", "SYSTEM STATUS: RESTORING SESSION...");
+              const check = await validateKeyAgainstSources(parsed.key);
+              if (check.valid) {
+                window.location.href = "dashboard.html";
+                return;
+              }
+            }
+          } catch (e) {}
+          localStorage.removeItem(KEY_SYSTEM_CONFIG.storageKey);
+          setStatus("error", "SESSION EXPIRED! PLEASE LOGIN AGAIN.");
+        }
+      }
+    });
+  </script>
+</body>
+</html>
